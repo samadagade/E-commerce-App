@@ -70,8 +70,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() async {
   debugPrint("main methdo called");
-  final sharedPreferences = await SharedPreferences.getInstance();
   WidgetsFlutterBinding.ensureInitialized();
+  final sharedPreferences = await SharedPreferences.getInstance();
   setUpServiceLocator(sharedPreferences);
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(MyApp());

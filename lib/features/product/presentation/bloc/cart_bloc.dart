@@ -15,7 +15,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   final FetchProuctUseCase fetchProuctUseCase;
 
   Map<String, Map<String, dynamic>> _productMap = {};
-  
+
   List<Map<String, dynamic>> _cartItems = [];
 
   CartBloc({
@@ -43,7 +43,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
           _cartItems = cartItems.map((cartItem) {
             final productId = cartItem['productId']; // Ensure productId is int
 
-            final productDetails = _productMap[productId];
+            final productDetails = _productMap[productId.toString()];
 
             if (productDetails!.isEmpty) {
               // ignore: avoid_print

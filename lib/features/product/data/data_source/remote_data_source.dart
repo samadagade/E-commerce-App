@@ -22,21 +22,32 @@ class RemoteDataSourceImpl implements RemoteDataSource {
 
   RemoteDataSourceImpl(this.client, this.firestore);
 
+  // @override
+  // Future<List<ProductModel>> fetchProducts() async {
+  //   const String apiUrl = "https://dummyjson.com/products";
+
+  //   final response = await client.get(Uri.parse(apiUrl));
+
+  //   if (response.statusCode == 200) {
+  //     // ignore: non_constant_identifier_names
+  //     Map<String, dynamic> response_map = json.decode(response.body);
+  //     final List<dynamic> data = response_map["products"];
+  //     return data.map((json) => ProductModel.fromJson(json)).toList();
+  //   } else {
+  //     throw Exception(
+  //         'Failed to fetch products. Status Code: ${response.statusCode}');
+  //   }
+  // }
+
+
+
   @override
   Future<List<ProductModel>> fetchProducts() async {
-    const String apiUrl = "https://dummyjson.com/products";
+    final snap = await firestore.collection("products").get();
 
-    final response = await client.get(Uri.parse(apiUrl));
-
-    if (response.statusCode == 200) {
-      // ignore: non_constant_identifier_names
-      Map<String, dynamic> response_map = json.decode(response.body);
-      final List<dynamic> data = response_map["products"];
-      return data.map((json) => ProductModel.fromJson(json)).toList();
-    } else {
-      throw Exception(
-          'Failed to fetch products. Status Code: ${response.statusCode}');
-    }
+    return snap.docs
+        .map((doc) => ProductModel.fromFirestore(doc))
+        .toList();
   }
 
   @override

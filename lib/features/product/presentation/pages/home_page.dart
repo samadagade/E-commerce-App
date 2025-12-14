@@ -6,6 +6,7 @@ import 'package:ecommerce/features/product/presentation/bloc/cart_bloc.dart';
 import 'package:ecommerce/features/product/presentation/bloc/cart_event.dart';
 import 'package:ecommerce/features/product/presentation/pages/product_details_page.dart';
 import 'package:ecommerce/features/product/presentation/widget/payment_success_popup.dart';
+import 'package:ecommerce/features/seller/presentation/seller_screen.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -36,7 +37,16 @@ class _HomePageState extends State<HomePage> {
         elevation: 2,
         titleSpacing: 12,
         centerTitle: true,
-        leading: Icon(Icons.shopping_bag, color: Constant.colorOrg, size: 26),
+        leading: GestureDetector(
+            onLongPress: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (context) => SellerDashboardScreen()),
+              );
+            },
+            child:
+                Icon(Icons.shopping_bag, color: Constant.colorOrg, size: 26)),
         title: Text(
           'Products',
           style: TextStyle(
@@ -70,7 +80,37 @@ class _HomePageState extends State<HomePage> {
             final products = state.products;
 
             if (products.isEmpty) {
-              return Center(child: Text("No products available"));
+                            return Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.shopping_bag,
+                          color: Colors.grey.shade400, size: 72),
+                      const SizedBox(height: 20),
+                      const Text(
+                        'Currently No Products Available!',
+                        style: TextStyle(
+                          fontSize: 20,
+                          color: Colors.black54,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 10),
+                      const Text(
+                        'Stay Tuned! We will add products shortly.',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Colors.black45,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                ),
+              );
             }
 
             final List featuredProducts = products.take(5).toList();

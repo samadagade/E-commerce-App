@@ -331,11 +331,34 @@ class CartScreen extends StatelessWidget {
             // Handle empty cart scenario
             if (cartItems.isEmpty) {
               return Center(
-                child: Image.asset(
-                  'assets/animations/animation.gif', // Path to your Lottie file
-                  width: 150,
-                  height: 150,
-                  fit: BoxFit.fill,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.shopping_cart,
+                          color: Colors.grey.shade400, size: 72),
+                      const SizedBox(height: 20),
+                      const Text(
+                        'No items in your cart yet!',
+                        style: TextStyle(
+                          fontSize: 20,
+                          color: Colors.black54,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 10),
+                      const Text(
+                        'Start adding products to cart so easily order them.',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Colors.black45,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
                 ),
               );
             }
