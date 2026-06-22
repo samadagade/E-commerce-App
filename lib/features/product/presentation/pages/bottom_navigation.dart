@@ -17,19 +17,20 @@ void main() {
 }
 
 class BottomNavigation extends StatefulWidget {
-   
   final int? selectedIndex;
 
-   // ignore: prefer_const_constructors_in_immutables, use_key_in_widget_constructors
-   BottomNavigation({this.selectedIndex = 0});
-  
+  // ignore: prefer_const_constructors_in_immutables, use_key_in_widget_constructors
+  BottomNavigation({this.selectedIndex = 0});
+
   @override
   // ignore: library_private_types_in_public_api
   _ProductScreenState createState() => _ProductScreenState();
 }
 
-class _ProductScreenState extends State<BottomNavigation> {
-  int _currentIndex = 0; // Tracks the selected tab
+class _ProductScreenState extends State<BottomNavigation>
+    with SingleTickerProviderStateMixin {
+  int _currentIndex = 0;
+  late AnimationController _animController;
 
   final List<Widget> _screens = [
     HomePage(),
@@ -37,70 +38,175 @@ class _ProductScreenState extends State<BottomNavigation> {
     CartScreen(),
     UserProfileScreen(),
   ];
-   @override
+
+  final List<_NavItem> _navItems = const [
+    _NavItem(
+      label: 'Home',
+      icon: Icons.home_outlined,
+      activeIcon: Icons.home_rounded,
+    ),
+    _NavItem(
+      label: 'Wishlist',
+      icon: Icons.favorite_border_rounded,
+      activeIcon: Icons.favorite_rounded,
+    ),
+    _NavItem(
+      label: 'Cart',
+      icon: Icons.shopping_cart_outlined,
+      activeIcon: Icons.shopping_cart_rounded,
+    ),
+    _NavItem(
+      label: 'Profile',
+      icon: Icons.person_outline_rounded,
+      activeIcon: Icons.person_rounded,
+    ),
+  ];
+
+  @override
   void initState() {
     super.initState();
     _currentIndex = widget.selectedIndex!;
+    _animController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 200),
+    );
   }
+
+  @override
+  void dispose() {
+    _animController.dispose();
+    super.dispose();
+  }
+
+  void _onTabTap(int index) {
+    if (_currentIndex == index) return;
+    setState(() => _currentIndex = index);
+    _animController.forward(from: 0);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: AnimatedSwitcher(
-        duration: Duration(milliseconds: 300),
+        duration: const Duration(milliseconds: 280),
+        switchInCurve: Curves.easeOut,
+        switchOutCurve: Curves.easeIn,
+        transitionBuilder: (child, animation) => FadeTransition(
+          opacity: animation,
+          child: child,
+        ),
         child: _screens[_currentIndex],
       ),
-      bottomNavigationBar: ClipRRect(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20.0)),
-        child: Container(
-          decoration: BoxDecoration(
-            color: Colors.white, // Clean white background
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black12, // Softer shadow
-                blurRadius: 15.0,
-                offset: Offset(0, -4),
-              ),
-            ],
+      bottomNavigationBar: _buildBottomNav(),
+    );
+  }
+
+  Widget _buildBottomNav() {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 20,
+            offset: const Offset(0, -4),
           ),
-          child: BottomNavigationBar(
-            // ignore: deprecated_member_use
-            backgroundColor: Constant.colorOrg.withOpacity(0.8), // White background for a cleaner look
-            elevation: 0,
-            type: BottomNavigationBarType.fixed,
-            currentIndex: _currentIndex,
-            onTap: (index) {
-              setState(() {
-                _currentIndex = index;
-              });
-            },
-            items: [
-              BottomNavigationBarItem(
-                icon: Icon(Icons.home_outlined, size: 28),
-                activeIcon: Icon(Icons.home, size: 30, color: Colors.white),
-                label: 'Home',
-              ),
-              BottomNavigationBarItem(
-                icon: Icon(Icons.favorite_border, size: 28),
-                activeIcon: Icon(Icons.favorite, size: 30, color: Colors.white),
-                label: 'Wishlist',
-              ),
-               BottomNavigationBarItem(
-                icon: Icon(Icons.shopping_cart_outlined, size: 28),
-                activeIcon: Icon(Icons.shopping_cart, size: 30, color: Colors.white),
-                label: 'Cart',
-              ),
-              BottomNavigationBarItem(
-                icon: Icon(Icons.person_outline, size: 28),
-                activeIcon: Icon(Icons.person, size: 30, color: Colors.white),
-                label: 'Profile',
-              ),
-            ],
-            selectedItemColor: Colors.white, // Primary color for selected items
-            unselectedItemColor: Colors.white, // Neutral color for unselected items
-            selectedFontSize: 14,
-            unselectedFontSize: 12,
-            showUnselectedLabels: true,
+        ],
+      ),
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: List.generate(_navItems.length, (index) {
+              final item = _navItems[index];
+              final isActive = _currentIndex == index;
+              return _NavTab(
+                item: item,
+                isActive: isActive,
+                activeColor: Constant.colorOrg,
+                onTap: () => _onTabTap(index),
+              );
+            }),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NavItem {
+  final String label;
+  final IconData icon;
+  final IconData activeIcon;
+
+  const _NavItem({
+    required this.label,
+    required this.icon,
+    required this.activeIcon,
+  });
+}
+
+class _NavTab extends StatelessWidget {
+  final _NavItem item;
+  final bool isActive;
+  final Color activeColor;
+  final VoidCallback onTap;
+
+  const _NavTab({
+    required this.item,
+    required this.isActive,
+    required this.activeColor,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+        padding: EdgeInsets.symmetric(
+          horizontal: isActive ? 16 : 12,
+          vertical: 8,
+        ),
+        decoration: BoxDecoration(
+          color: isActive ? activeColor.withOpacity(0.12) : Colors.transparent,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 180),
+              child: Icon(
+                isActive ? item.activeIcon : item.icon,
+                key: ValueKey(isActive),
+                color: isActive ? activeColor : Colors.grey.shade400,
+                size: 22,
+              ),
+            ),
+            AnimatedSize(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              child: isActive
+                  ? Padding(
+                      padding: const EdgeInsets.only(left: 6),
+                      child: Text(
+                        item.label,
+                        style: TextStyle(
+                          color: activeColor,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.2,
+                        ),
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+          ],
         ),
       ),
     );

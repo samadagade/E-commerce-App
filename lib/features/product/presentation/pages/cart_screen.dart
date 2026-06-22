@@ -273,9 +273,11 @@
 // }
 
 import 'package:ecommerce/core/constants/constants.dart';
+import 'package:ecommerce/features/product/domain/entity/product_model.dart';
 import 'package:ecommerce/features/product/presentation/bloc/cart_bloc.dart';
 import 'package:ecommerce/features/product/presentation/bloc/cart_event.dart';
 import 'package:ecommerce/features/product/presentation/bloc/cart_state.dart';
+import 'package:ecommerce/features/product/presentation/pages/payment.dart';
 import 'package:ecommerce/features/product/presentation/widget/payment_success_popup.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -629,7 +631,16 @@ class CartScreen extends StatelessWidget {
                       SizedBox(height: 12),
                       ElevatedButton(
                         onPressed: () {
-                          showPaymentSuccessDialog(context);
+                          // showPaymentSuccessDialog(context);
+                          print(cartItems);
+                          List<ProductModel> products =
+                              ProductModel.mapToProductList(cartItems);
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => CheckoutPage(products: products),
+                            ),
+                          );
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.white,

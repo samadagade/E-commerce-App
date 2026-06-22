@@ -45,7 +45,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
 
             final productDetails = _productMap[productId.toString()];
 
-            if (productDetails!.isEmpty) {
+            if (productDetails == null || productDetails.isEmpty) {
               // ignore: avoid_print
               print(
                   "Warning: Product details for productId $productId not found in _productMap");

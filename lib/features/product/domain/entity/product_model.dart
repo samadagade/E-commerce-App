@@ -111,9 +111,6 @@
 //   }
 // }
 
-
-
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class ProductModel {
@@ -145,6 +142,22 @@ class ProductModel {
     this.sellerId,
     this.docId,
   });
+
+  static List<ProductModel> mapToProductList(List<dynamic> cartData) {
+    return cartData.map((item) {
+      final details = item['productDetails'];
+
+      return ProductModel(
+        id: details['id'],
+        title: details['title'] ?? '',
+        price: (details['price'] as num).toDouble(),
+        description: details['description'] ?? '',
+        image: details['image'] ?? '',
+        rate: (details['rating'] ?? 0).toDouble(),
+        quantity: item['quantity'] ?? 1,
+      );
+    }).toList();
+  }
 
   /// For dummy API / normal JSON
   factory ProductModel.fromJson(Map<String, dynamic> json) {
@@ -236,4 +249,3 @@ class ProductModel {
     );
   }
 }
-

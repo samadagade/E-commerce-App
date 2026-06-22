@@ -3,6 +3,7 @@ import 'package:ecommerce/features/seller/data/product_remote_data_source.dart';
 import 'package:ecommerce/features/seller/data/seller_remote_data_source.dart';
 import 'package:ecommerce/features/seller/presentation/add_prodcut.dart';
 import 'package:ecommerce/features/seller/presentation/add_seller.dart';
+import 'package:ecommerce/features/seller/presentation/admin_order.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -61,6 +62,13 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
     );
   }
 
+  void _openOrders() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const AdminOrdersScreen()),
+    );
+  }
+
   void _goHome() {
     Navigator.pushNamedAndRemoveUntil(context, "/home", (route) => false);
   }
@@ -71,6 +79,12 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
       appBar: AppBar(
         title: const Text("Seller Dashboard"),
         actions: [
+          if (isSellerCreated == true)
+            IconButton(
+              icon: const Icon(Icons.receipt_long_outlined),
+              tooltip: 'Orders',
+              onPressed: _openOrders,
+            ),
           IconButton(
             icon: const Icon(Icons.home),
             onPressed: (){
